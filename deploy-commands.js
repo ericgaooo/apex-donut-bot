@@ -1,7 +1,9 @@
 require("dotenv").config();
 const { ChannelType, REST, Routes, SlashCommandBuilder } = require("discord.js");
+const { commands: apexCommands } = require("./apex");
 
 const commands = [
+  ...apexCommands,
   new SlashCommandBuilder()
     .setName("adddonut")
     .setDescription("Add donuts to a user")
@@ -105,17 +107,21 @@ const commands = [
     ),
 ].map(command => command.toJSON());
 
-const rest = new REST({ version: "10" }).setToken(process.env.DISCORD_TOKEN);
-
-(async () => {
-  try {
-    console.log("Deploying global slash commands...");
-    await rest.put(
-      Routes.applicationCommands(process.env.CLIENT_ID),
-      { body: commands }
-    );
-    console.log("Global slash commands deployed.");
-  } catch (error) {
-    console.error(error);
+async function deployCommands() {
+  if (!process.env.DISCORD_TOKEN || !process.env.CLIENT_ID) {
+    throw new Error("Set DISCORD_TOKEN and CLIENT_ID before deploying commands.");
   }
-})();
+  const rest = new REST({ version: "10" }).setToken(process.env.DISCORD_TOKEN);
+  console.log("Deploying global slash commands...");
+  await rest.put(Routes.applicationCommands(process.env.CLIENT_ID), { body: commands });
+  console.log(`Deployed ${commands.length} global slash commands.`);
+}
+
+if (require.main === module) {
+  deployCommands().catch(error => {
+    console.error("Command deployment failed:", error.message);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { commands, deployCommands };

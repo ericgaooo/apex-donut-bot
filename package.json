@@ -1,11 +1,13 @@
 {
   "name": "apex-donut-bot",
   "version": "1.0.0",
-  "description": "Apex donut tracking Discord bot",
+  "description": "Apex squad donut and downed counters for Discord",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "deploy-commands": "node deploy-commands.js"
+    "deploy-commands": "node deploy-commands.js",
+    "test": "node --test test/*.test.js",
+    "preview": "node scripts/preview.js"
   },
   "engines": {
     "node": "20.x"

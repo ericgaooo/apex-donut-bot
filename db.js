@@ -1,32 +1,5 @@
-const fs = require("fs");
-const path = require("path");
-
-const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "data");
-const DB_FILE = path.join(DATA_DIR, "donuts.json");
-
-function ensureDataFile() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-
-  if (!fs.existsSync(DB_FILE)) {
-    fs.writeFileSync(DB_FILE, JSON.stringify({ users: {}, history: {} }, null, 2), "utf8");
-  }
-}
-
-function readDb() {
-  ensureDataFile();
-  const raw = fs.readFileSync(DB_FILE, "utf8");
-  const db = JSON.parse(raw);
-  db.users ??= {};
-  db.history ??= {};
-  return db;
-}
-
-function writeDb(data) {
-  ensureDataFile();
-  fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), "utf8");
-}
+const { randomUUID } = require("node:crypto");
+const { readDb, writeDb } = require("./storage");
 
 function getTierTitle(count) {
   if (count <= 0) return "Gluten Free";
@@ -60,6 +33,7 @@ function ensureUser(userId, username) {
       user_id: userId,
       username,
       count: 0,
+      revision: randomUUID(),
       updated_at: new Date().toISOString(),
     };
     writeDb(db);
@@ -89,6 +63,7 @@ async function setDonuts(userId, username, amount) {
   const db = readDb();
 
   db.users[userId].count = amount;
+  db.users[userId].revision = randomUUID();
   db.users[userId].username = username;
   db.users[userId].updated_at = new Date().toISOString();
   addHistoryPoint(db, userId, db.users[userId].count, "setdonut", db.users[userId].updated_at);
@@ -202,6 +177,7 @@ async function getAllUsers() {
 }
 
 module.exports = {
+  addHistoryPoint,
   addDonuts,
   setDonuts,
   removeUser,

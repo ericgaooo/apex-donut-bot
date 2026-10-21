@@ -6,13 +6,15 @@ const {
 } = require("discord.js");
 const { createCanvas, loadImage, registerFont } = require("canvas");
 const GIFEncoder = require("gif-encoder-2");
+const path = require("node:path");
+const { handleApexInteraction } = require("./apex");
 
-registerFont("./assets/fonts/Nunito-Bold.ttf", {
+registerFont(path.join(__dirname, "assets/fonts/Nunito-Bold.ttf"), {
   family: "DonutFont",
   weight: "bold",
 });
 
-registerFont("./assets/fonts/Nunito-Regular.ttf", {
+registerFont(path.join(__dirname, "assets/fonts/Nunito-Regular.ttf"), {
   family: "DonutFont",
   weight: "normal",
 });
@@ -41,6 +43,7 @@ const client = new Client({
 
 client.once("clientReady", () => {
   console.log(`Logged in as ${client.user.tag}`);
+  console.log("Squad controls ready: /apex, /down, /downs");
 });
 
 async function getServerDisplayName(interaction, user) {
@@ -1386,6 +1389,7 @@ async function generateDonutProfileImage(user, displayName, total, rank, tier, h
 }
 
 client.on("interactionCreate", async (interaction) => {
+  if (await handleApexInteraction(interaction)) return;
   if (!interaction.isChatInputCommand()) return;
 
   try {
