@@ -8,6 +8,7 @@ const { createCanvas, loadImage, registerFont } = require("canvas");
 const GIFEncoder = require("gif-encoder-2");
 const path = require("node:path");
 const { handleApexInteraction } = require("./apex");
+const { createAutoDelete } = require("./autodelete");
 
 registerFont(path.join(__dirname, "assets/fonts/Nunito-Bold.ttf"), {
   family: "DonutFont",
@@ -40,6 +41,9 @@ const client = new Client({
     GatewayIntentBits.MessageContent,
   ],
 });
+
+const autoDelete = createAutoDelete();
+client.on("messageCreate", autoDelete.handleMessage);
 
 client.once("clientReady", () => {
   console.log(`Logged in as ${client.user.tag}`);
@@ -1393,6 +1397,11 @@ client.on("interactionCreate", async (interaction) => {
   if (!interaction.isChatInputCommand()) return;
 
   try {
+    if (interaction.commandName === "autodelete") {
+      await autoDelete.handleCommand(interaction);
+      return;
+    }
+
     if (interaction.commandName === "adddonut") {
       const user = interaction.options.getUser("user");
       const displayName = await getServerDisplayName(interaction, user);

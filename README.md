@@ -8,6 +8,12 @@ Keep `/apex` open while playing. Choose up to three squad members, then use each
 
 Existing donut commands and graphics remain available. Down totals are separate for each Discord server. Donut buttons use the existing donut totals and history (which remain shared across servers, as before). Undo subtracts only the selected action, preserving other people's additions. The most recent 1,000 actions per server can be undone; an absolute donut correction or removal invalidates older undo actions for that counter.
 
+## Channel moderation
+
+In the channel or thread you want to moderate, run `/autodelete start user:@name`. The bot deletes each new message it receives from that user there, including messages from other moderators. Earlier messages stay in place. Run `/autodelete stop user:@name` in the same channel to turn it off for that user. Each rule survives bot restarts.
+
+You need **Manage Messages** in that channel. The bot needs **View Channel** and **Manage Messages**. Command confirmations are private.
+
 ## Running and deploying
 
 Use Node 20 and `npm ci`. Configure `DISCORD_TOKEN`, `CLIENT_ID`, and `DATA_DIR`. `DATA_DIR` must point to a persistent Railway volume, especially across deployments. Existing `DATA_DIR/donuts.json` files are read without a reset or migration command. `donuts.sqlite` is a legacy file and is not the active store. Run only one bot instance per data directory.

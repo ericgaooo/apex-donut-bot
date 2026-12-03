@@ -1,9 +1,11 @@
 require("dotenv").config();
 const { ChannelType, REST, Routes, SlashCommandBuilder } = require("discord.js");
 const { commands: apexCommands } = require("./apex");
+const { command: autoDeleteCommand } = require("./autodelete");
 
 const commands = [
   ...apexCommands,
+  autoDeleteCommand,
   new SlashCommandBuilder()
     .setName("adddonut")
     .setDescription("Add donuts to a user")
